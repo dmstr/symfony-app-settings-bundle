@@ -4,6 +4,18 @@
 
 All notable changes to this bundle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/) and come from the Git tags.
 
+## [0.1.1] - Unreleased
+
+Installable next to applications on the current dmstr dependency lines.
+
+### Changed
+
+- `dmstr/openapi-json-schema-bundle` is allowed as `^0.5 || ^0.6`. The bundle uses only the `#[JsonSchema]` attribute and `JsonSchemaProviderInterface`, not `SchemaRegistry::getUnifiedSchema()`, so the 0.6 changes (boolean `false` schema without providers, `array|bool` return type) need no code change; both PHPUnit suites pass on 0.5.0 and 0.6.1.
+
+### Requirements
+
+- PHP >= 8.5, Symfony 7.4, API Platform 4.4, Doctrine ORM 3, Doctrine DBAL 3, PostgreSQL, `dmstr/openapi-json-schema-bundle` 0.5 or 0.6.
+
 ## [0.1.0] - 2026-11-25
 
 Initial public release.
@@ -22,4 +34,5 @@ Initial public release.
 - Licence: MIT.
 - PHP >= 8.5, Symfony 7.4, API Platform 4.4, Doctrine ORM 3, Doctrine DBAL 3, PostgreSQL.
 
+[0.1.1]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.1.0...HEAD
 [0.1.0]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.1.0
