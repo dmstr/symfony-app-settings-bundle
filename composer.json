@@ -1,6 +1,6 @@
 {
     "name": "dmstr/symfony-app-settings-bundle",
-    "description": "Symfony bundle for runtime application settings: sections contributed by the app or bundles with a JSON schema each, stored as JSON, validated on write, exposed as an admin-only API Platform resource and readable as typed values with defaults.",
+    "description": "Symfony bundle for runtime application settings: sections contributed by the app or bundles with a JSON schema each, stored as JSON, validated on write by the schema and optional section validators, exposed as an admin-only API Platform resource and console commands, and readable as typed values with defaults.",
     "type": "symfony-bundle",
     "license": "MIT",
     "keywords": [
