@@ -50,7 +50,7 @@ The registry completes every schema before it is used for validation and documen
 - `type` is set to `object`;
 - `additionalProperties` becomes `false` unless the contributor sets it;
 - `title` becomes the section key unless the contributor sets it;
-- the property `section_key` (`SectionRegistry::DISCRIMINATOR`) is added with `type: string` and `const` and `default` equal to the key. It discriminates the section schemas in the OpenAPI document, see [admin-panel.md](admin-panel.md).
+- the property `section_key` (`SectionRegistry::DISCRIMINATOR`) is added with `type: string` and `const` and `default` equal to the key. It discriminates the section schemas in the OpenAPI document, see [admin-panel.md](admin-panel.md). The property name is reserved: a `section_key` property in the contributor's schema is replaced.
 
 ## Defaults
 
@@ -93,7 +93,7 @@ final class MailSenderValidator implements SectionValidatorInterface
 - A validator runs on every write of its section: the `PATCH` operation, `app-settings:set` and `SettingsWriter` all validate the same class constraint `MatchesSectionSchema` on the entity.
 - It runs only after the stored values matched the section schema, so it can rely on their shape. It receives the effective values: the values to be stored, merged over the defaults.
 - Each `SectionViolation` names the offending value with a JSON pointer within the section values (`/sender`, `/recipients/0`, or the empty string for the section as a whole) and becomes one violation at `values/<pointer>` with the code `MatchesSectionSchema::SECTION_RULE_ERROR`.
-- Several validators may check the same section. The validators are instantiated on the first write, not when settings are read. A validator naming a section no contributor declares throws `UnknownSectionException` on the first write of any section, so a misspelled key does not skip the check silently.
+- Several validators may check the same section. The validators are instantiated on the first write that reaches the section validators (one whose values pass the schema check), not when settings are read. A validator naming a section no contributor declares throws `UnknownSectionException` on the first write of any section that passes its schema check, so a misspelled key does not skip the check silently.
 - A validator is consulted when a value is written, not when it is read. If a referenced record disappears later, the stored value stays; code that reads it has to cope with a reference that no longer resolves.
 
 See also: [resources.md](resources.md), [reading-and-writing.md](reading-and-writing.md), [admin-panel.md](admin-panel.md)

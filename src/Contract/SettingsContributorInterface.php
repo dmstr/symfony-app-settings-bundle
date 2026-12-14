@@ -28,7 +28,8 @@ interface SettingsContributorInterface
      * `properties`, property-level `default` values, optional
      * `title`/`description`. The registry sets `type: object` and, unless
      * the schema sets them itself, `additionalProperties: false` and
-     * `title` (the section key).
+     * `title` (the section key), and adds the property `section_key`
+     * (reserved; a contributor's own `section_key` is replaced).
      *
      * @return array<string, mixed>
      */

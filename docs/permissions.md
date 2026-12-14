@@ -16,7 +16,7 @@ The bundle requires Symfony SecurityBundle. The firewall that authenticates requ
 
 ## The voter contract
 
-The bundle declares its permission string via the container tag `za7_core.permission` (attribute `permission`) on the carrier service `AppSettingsPermissions`. A platform bundle can collect this tag and map the permissions to roles in its configuration; the test kernel of this bundle does so with a compiler pass that collects the tags into the parameter `za7_core.permissions.registered`. The tag is a plain string, so the bundle depends on no such package: without a collector the tag has no effect. For example, a voter configured under `za7_core.permissions` takes:
+The bundle declares its permission string via the container tag `za7_core.permission` (attribute `permission`) on the carrier service `AppSettingsPermissions`. A platform bundle can collect this tag and map the permissions to roles in its configuration; the test kernel of this bundle does so with a compiler pass that collects the tags into the parameter `za7_core.permissions.registered`. The tag is a plain string, so the bundle depends on no such package: without a collector the tag has no effect. The tag name `za7_core.permission` and its attribute `permission` are stable. The map from permissions to roles belongs to the collector, not to this bundle; for example, a voter configured under `za7_core.permissions` takes:
 
 ```yaml
 za7_core:
