@@ -45,6 +45,25 @@ final class SettingsReader
     }
 
     /**
+     * Only what is stored for a section, without the defaults; empty while
+     * no row is stored. Tells a value that was never set from one that was
+     * set to its default.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws UnknownSectionException
+     */
+    public function getStoredValues(string $section): array
+    {
+        $this->registry->get($section);
+
+        $row = $this->entityManager->getRepository(ApplicationSetting::class)
+            ->findOneBy(['sectionKey' => $section]);
+
+        return $row?->getStoredValues() ?? [];
+    }
+
+    /**
      * Effective value at $path, cast to the type the schema declares there.
      *
      * @throws UnknownSectionException
