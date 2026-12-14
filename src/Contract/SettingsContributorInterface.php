@@ -26,8 +26,9 @@ interface SettingsContributorInterface
     /**
      * JSON Schema of the section as a PHP array: `type: object`,
      * `properties`, property-level `default` values, optional
-     * `title`/`description`. `additionalProperties: false` is enforced by
-     * the registry.
+     * `title`/`description`. The registry sets `type: object` and, unless
+     * the schema sets them itself, `additionalProperties: false` and
+     * `title` (the section key).
      *
      * @return array<string, mixed>
      */
