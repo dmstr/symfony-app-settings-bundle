@@ -10,6 +10,7 @@ use ApiPlatform\Symfony\Bundle\ApiPlatformBundle;
 use Dmstr\AppSettings\DmstrAppSettingsBundle;
 use Dmstr\AppSettings\Tests\Fixtures\GeneralSection;
 use Dmstr\AppSettings\Tests\Fixtures\LimitsSection;
+use Dmstr\AppSettings\Tests\Fixtures\RetentionRulesValidator;
 use Dmstr\AppSettings\Tests\Fixtures\RetentionSection;
 use Dmstr\DoctrineAuditLog\DoctrineAuditLogBundle;
 use Dmstr\DoctrineAuditLog\Entity\LogEntry;
@@ -40,7 +41,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
  *   itself never connects, so tests without the `database` group run
  *   without a server.
  * - Three neutral test sections ({@see GeneralSection}, {@see LimitsSection},
- *   {@see RetentionSection}), registered through autoconfiguration only.
+ *   {@see RetentionSection}), registered through autoconfiguration only,
+ *   and one section validator ({@see RetentionRulesValidator}).
  * - A stateless firewall over every path, authenticated from request
  *   headers by {@see TestHeaderAuthenticator}.
  * - The audit log: dmstr/doctrine-audit-log-bundle provides the Gedmo
@@ -247,6 +249,8 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         $services->set(GeneralSection::class);
         $services->set(LimitsSection::class);
         $services->set(RetentionSection::class);
+        // Autoconfiguration tags it as a section validator
+        $services->set(RetentionRulesValidator::class);
 
         $services->set(TestHeaderAuthenticator::class);
         $services->set(TestActorProvider::class);

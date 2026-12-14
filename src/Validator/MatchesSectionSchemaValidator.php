@@ -7,7 +7,9 @@ declare(strict_types=1);
 namespace Dmstr\AppSettings\Validator;
 
 use Dmstr\AppSettings\Entity\ApplicationSetting;
+use Dmstr\AppSettings\Merge\DeepMerge;
 use Dmstr\AppSettings\Registry\SectionRegistry;
+use Dmstr\AppSettings\Registry\SectionValidatorRegistry;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\JsonPointer;
@@ -32,6 +34,11 @@ use Symfony\Component\Validator\Exception\UnexpectedValueException;
  * `violations[].propertyPath`. A property rejected by
  * `additionalProperties: false` is reported at its own path
  * (`values/<name>`) instead of at the containing object.
+ *
+ * Values that match the schema are then checked by the section validators
+ * of the section, which see the effective values (stored values merged over
+ * the defaults). Each finding becomes one violation at `values` followed by
+ * the JSON pointer the validator names.
  */
 final class MatchesSectionSchemaValidator extends ConstraintValidator
 {
@@ -40,6 +47,7 @@ final class MatchesSectionSchemaValidator extends ConstraintValidator
 
     public function __construct(
         private readonly SectionRegistry $registry,
+        private readonly SectionValidatorRegistry $sectionValidators,
     ) {
     }
 
@@ -80,6 +88,8 @@ final class MatchesSectionSchemaValidator extends ConstraintValidator
         $result = (new Validator(null, self::MAX_ERRORS, false))->validate($data, $schemaObject);
         $error = $result->error();
         if (null === $error) {
+            $this->applySectionValidators($value, $constraint);
+
             return;
         }
 
@@ -92,6 +102,28 @@ final class MatchesSectionSchemaValidator extends ConstraintValidator
                     ->setParameter('{{ error }}', $message)
                     ->setInvalidValue($value->getStoredValues())
                     ->setCode(MatchesSectionSchema::SCHEMA_MISMATCH_ERROR)
+                    ->addViolation();
+            }
+        }
+    }
+
+    private function applySectionValidators(ApplicationSetting $setting, MatchesSectionSchema $constraint): void
+    {
+        $sectionKey = $setting->getSectionKey();
+        $values = DeepMerge::merge($this->registry->get($sectionKey)->defaults, $setting->getStoredValues());
+
+        foreach ($this->sectionValidators->for($sectionKey) as $sectionValidator) {
+            foreach ($sectionValidator->validate($values) as $violation) {
+                $path = '' === $violation->path || '/' === $violation->path
+                    ? ''
+                    : '/'.ltrim($violation->path, '/');
+
+                $this->context->buildViolation($constraint->message)
+                    ->atPath('values'.$path)
+                    ->setParameter('{{ path }}', '' === $path ? '/' : $path)
+                    ->setParameter('{{ error }}', $violation->message)
+                    ->setInvalidValue($setting->getStoredValues())
+                    ->setCode(MatchesSectionSchema::SECTION_RULE_ERROR)
                     ->addViolation();
             }
         }

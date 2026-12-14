@@ -12,7 +12,22 @@ services:
         arguments:
             $contributors: !tagged_iterator dmstr_app_settings.contributor
 
+    # Collects every service tagged by
+    # DmstrAppSettingsBundle::SECTION_VALIDATOR_TAG (autoconfigured for
+    # SectionValidatorInterface).
+    Dmstr\AppSettings\Registry\SectionValidatorRegistry:
+        arguments:
+            $sectionValidators: !tagged_iterator dmstr_app_settings.section_validator
+
     Dmstr\AppSettings\Reader\SettingsReader: ~
+
+    # Writes from code and from the console, with the validation of the API.
+    Dmstr\AppSettings\Writer\SettingsWriter: ~
+
+    # Console counterparts of the API operations (autoconfigured as commands).
+    Dmstr\AppSettings\Command\ApplicationSettingsCommand: ~
+
+    Dmstr\AppSettings\Command\ApplicationSettingsSetCommand: ~
 
     # State providers of the ApplicationSetting resource: every registered
     # section is listed and readable, unsaved ones with their defaults.
@@ -22,7 +37,8 @@ services:
     Dmstr\AppSettings\State\SectionCollectionProvider:
         tags: ['api_platform.state_provider']
 
-    # Validates the stored values against the section schema.
+    # Validates the stored values against the section schema and then with
+    # the section validators.
     Dmstr\AppSettings\Validator\MatchesSectionSchemaValidator:
         tags: ['validator.constraint_validator']
 

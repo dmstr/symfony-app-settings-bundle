@@ -8,7 +8,9 @@ namespace Dmstr\AppSettings\Tests\Unit\Validator;
 
 use Dmstr\AppSettings\Entity\ApplicationSetting;
 use Dmstr\AppSettings\Registry\SectionRegistry;
+use Dmstr\AppSettings\Registry\SectionValidatorRegistry;
 use Dmstr\AppSettings\Tests\Fixtures\GeneralSection;
+use Dmstr\AppSettings\Tests\Fixtures\RetentionRulesValidator;
 use Dmstr\AppSettings\Tests\Fixtures\RetentionSection;
 use Dmstr\AppSettings\Validator\MatchesSectionSchema;
 use Dmstr\AppSettings\Validator\MatchesSectionSchemaValidator;
@@ -24,6 +26,8 @@ use Symfony\Component\Validator\Test\ConstraintValidatorTestCase;
  */
 final class MatchesSectionSchemaValidatorTest extends ConstraintValidatorTestCase
 {
+    private RetentionRulesValidator $rules;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -33,10 +37,54 @@ final class MatchesSectionSchemaValidatorTest extends ConstraintValidatorTestCas
 
     protected function createValidator(): ConstraintValidatorInterface
     {
-        return new MatchesSectionSchemaValidator(new SectionRegistry([
+        $sections = new SectionRegistry([
             new RetentionSection(),
             new GeneralSection(),
-        ]));
+        ]);
+        $this->rules = new RetentionRulesValidator();
+
+        return new MatchesSectionSchemaValidator($sections, new SectionValidatorRegistry($sections, [$this->rules]));
+    }
+
+    public function testASectionValidatorFindingIsReportedAtItsPath(): void
+    {
+        $this->validator->validate(self::setting('retention', ['owner' => RetentionRulesValidator::UNKNOWN_OWNER]), new MatchesSectionSchema());
+
+        self::assertSame(['values/owner'], $this->paths());
+        $violation = $this->context->getViolations()->get(0);
+        self::assertSame(MatchesSectionSchema::SECTION_RULE_ERROR, $violation->getCode());
+        self::assertSame('/owner', $violation->getParameters()['{{ path }}']);
+        self::assertSame('The owner "nobody" does not exist.', $violation->getParameters()['{{ error }}']);
+    }
+
+    public function testASectionValidatorSeesTheEffectiveValues(): void
+    {
+        $this->validator->validate(self::setting('retention', ['retention_days' => 45]), new MatchesSectionSchema());
+
+        $this->assertNoViolation();
+        self::assertCount(1, $this->rules->seen);
+        self::assertSame(45, $this->rules->seen[0]['retention_days']);
+        // Not stored: the schema default
+        self::assertSame(20, $this->rules->seen[0]['batch_size']);
+    }
+
+    public function testSectionValidatorsDoNotRunOnValuesTheSchemaRejects(): void
+    {
+        $this->validator->validate(self::setting('retention', [
+            'owner' => RetentionRulesValidator::UNKNOWN_OWNER,
+            'retention_days' => 0,
+        ]), new MatchesSectionSchema());
+
+        self::assertSame(['values/retention_days'], $this->paths());
+        self::assertSame([], $this->rules->seen);
+    }
+
+    public function testSectionValidatorsOfAnotherSectionDoNotRun(): void
+    {
+        $this->validator->validate(self::setting('general', ['maintenance_mode' => true]), new MatchesSectionSchema());
+
+        $this->assertNoViolation();
+        self::assertSame([], $this->rules->seen);
     }
 
     public function testValidValuesHaveNoViolation(): void

@@ -48,6 +48,7 @@ The bundle has no configuration of its own (`dmstr_app_settings` has an empty tr
 The application provides:
 
 - one or more settings sections (services implementing `SettingsContributorInterface`, see below);
+- optionally section validators for rules a JSON schema cannot express ([Section validators](#section-validators));
 - a voter for the permission `appsettings:setting:manage` ([Permissions](#permissions));
 - optionally a Gedmo loggable listener with an actor provider ([Audit log](#audit-log)).
 
@@ -85,6 +86,40 @@ Rules for a section:
 - The defaults are the property-level `default` keywords of the schema. There is no separate defaults method: the schema is the single source, so the values an admin panel prefills and the defaults the server applies always agree.
 - The registry completes the schema: `type: object`, `additionalProperties: false` (unless the contributor sets it), `title` (the key, unless set) and a `section_key` property with `const` and `default` equal to the key. `section_key` discriminates the section schemas in the OpenAPI document.
 
+## Section validators
+
+A JSON schema checks the shape of a value, not whether it makes sense in the application: that a referenced record exists, that two values fit together. For such rules a service implements `Dmstr\AppSettings\Contract\SectionValidatorInterface`. Services implementing the interface are tagged automatically (autoconfiguration, tag `dmstr_app_settings.section_validator`).
+
+```php
+use Dmstr\AppSettings\Contract\SectionValidatorInterface;
+use Dmstr\AppSettings\Contract\SectionViolation;
+
+final class MailSenderValidator implements SectionValidatorInterface
+{
+    public function __construct(private readonly MailboxRepository $mailboxes)
+    {
+    }
+
+    public function getSectionKey(): string
+    {
+        return 'mail';
+    }
+
+    public function validate(array $values): iterable
+    {
+        if (!$this->mailboxes->exists($values['sender'])) {
+            yield new SectionViolation('/sender', sprintf('The mailbox "%s" does not exist.', $values['sender']));
+        }
+    }
+}
+```
+
+- A validator runs on every write of its section, whatever the way in: the `PATCH` operation, the console command `app-settings:set` and `SettingsWriter` all validate the same constraint on the entity. There is no write path of the bundle that skips it.
+- It runs only after the values matched the section schema, so it can rely on their shape, and it receives the effective values (the values to be stored, merged over the section defaults).
+- Each `SectionViolation` names the offending value with a JSON pointer within the section values (`/sender`, `/recipients/0`, or the empty string for the section as a whole) and becomes one violation at `values/<pointer>`, like a schema error; its code is `MatchesSectionSchema::SECTION_RULE_ERROR`.
+- Several validators may check the same section. A validator that names a section no contributor declares throws `UnknownSectionException` on the first write of any section, so a misspelled key does not skip the check silently.
+- A validator is consulted when a value is written, not when it is read: if the referenced record disappears later, the stored value stays. Code that reads such a value has to cope with a reference that no longer resolves.
+
 ## The API
 
 The resource `ApplicationSetting` offers three operations, all restricted to the permission `appsettings:setting:manage`:
@@ -116,7 +151,38 @@ Content-Type: application/merge-patch+json
 {"values": {"daily_limit": 1000, "sender": null}}
 ```
 
-After the patch, the stored values are validated against the section schema (opis/json-schema). Every schema error becomes one violation in the `422` response, with `propertyPath` set to `values` followed by the JSON pointer of the offending value, for example `values/daily_limit`; an undeclared property is reported at its own path (`values/<name>`). An empty set of stored values is valid.
+After the patch, the stored values are validated against the section schema (opis/json-schema). Every schema error becomes one violation in the `422` response, with `propertyPath` set to `values` followed by the JSON pointer of the offending value, for example `values/daily_limit`; an undeclared property is reported at its own path (`values/<name>`). An empty set of stored values is valid. Values that match the schema are then checked by the [section validators](#section-validators), whose findings are reported the same way.
+
+## Console commands
+
+The API operations have console counterparts, generic for every section:
+
+| Command | Counterpart of | Purpose |
+| --- | --- | --- |
+| `bin/console app-settings` | `GET` collection | Lists every registered section: key, id, title and whether values are stored |
+| `bin/console app-settings <section>` | `GET` item | Prints one section as JSON: `values` (effective) and `storedValues` (only what is stored) |
+| `bin/console app-settings:set <section> <path> <value>` | `PATCH` | Sets one value |
+
+```bash
+bin/console app-settings:set mail daily_limit 1000
+bin/console app-settings:set mail sender '"noreply@example.com"'
+bin/console app-settings:set mail daily_limit null
+```
+
+- `<path>` is a dotted property path within the section (`daily_limit`, `limits.max_results`), `<value>` is JSON, so a string is quoted twice on a shell.
+- The write has the merge semantics of the API: a list or a scalar replaces the stored value, an object merges into it, `null` removes the stored value so the default applies again. An empty list `[]` is stored as a value of its own.
+- The result passes the same validation as an API request, the section schema and then the section validators. An invalid value is reported with its path, nothing is stored and the exit code is `1`; a value that is not JSON or a malformed path exits with `2`.
+- The commands check no permission: whoever may run the console may read and change settings. A change from the console carries no user name in an [audit log](#audit-log).
+
+## Writing from code
+
+`Dmstr\AppSettings\Writer\SettingsWriter` is what `app-settings:set` uses, and it is available to the application, for example for a seed:
+
+```php
+$writer->patch('mail', ['daily_limit' => 1000]);
+```
+
+`patch()` applies a JSON Merge Patch to the stored values of the section, validates the result like the API does, stores it and flushes the entity manager. An invalid result throws `InvalidSettingsException` (with the violations) and stores nothing; an unknown section throws `UnknownSectionException`. Like the commands, the writer checks no permission.
 
 ## Permissions
 
@@ -208,11 +274,11 @@ final class MailLimiter
 }
 ```
 
-Available methods: `getSection($section)` (all effective values), `get($section, $path)` (cast by schema type), `getInt()`, `getFloat()`, `getString()`, `getBool()` and `getList()` with an optional fallback for unset values. An unknown section throws `UnknownSectionException`, a path the schema does not declare throws `UnknownSettingException`.
+Available methods: `getSection($section)` (all effective values), `getStoredValues($section)` (only what is stored, without the defaults, which tells a value that was never set from one that was set to its default), `get($section, $path)` (cast by schema type), `getInt()`, `getFloat()`, `getString()`, `getBool()` and `getList()` with an optional fallback for unset values. An unknown section throws `UnknownSectionException`, a path the schema does not declare throws `UnknownSettingException`.
 
 ## Audit log
 
-The entity is `#[Gedmo\Loggable]` and its stored values (`storedValues`) are `#[Gedmo\Versioned]`. When the application registers a Gedmo loggable listener, every write adds a log entry with the action (`create` on the first write of a section, `update` afterwards), the new stored values and the acting user; a rejected write (`422`) adds none. Without a listener the attributes have no effect.
+The entity is `#[Gedmo\Loggable]` and its stored values (`storedValues`) are `#[Gedmo\Versioned]`. When the application registers a Gedmo loggable listener, every write adds a log entry with the action (`create` on the first write of a section, `update` afterwards), the new stored values and the acting user; a rejected write (`422`) adds none. A write from the console or from `SettingsWriter` outside a request is logged the same way, without a user. Without a listener the attributes have no effect.
 
 [`dmstr/doctrine-audit-log-bundle`](https://github.com/dmstr/doctrine-audit-log-bundle) provides such a listener and a log entry entity. The acting user comes from the application: it gives the listener (`gedmo.listener.loggable`) a `Gedmo\Tool\ActorProviderInterface` implementation, typically one that returns the identifier of the user in the security token, for example with a compiler pass that adds a `setActorProvider` call.
 

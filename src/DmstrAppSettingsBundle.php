@@ -6,6 +6,7 @@ declare(strict_types=1);
 
 namespace Dmstr\AppSettings;
 
+use Dmstr\AppSettings\Contract\SectionValidatorInterface;
 use Dmstr\AppSettings\Contract\SettingsContributorInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -21,6 +22,8 @@ final class DmstrAppSettingsBundle extends AbstractBundle
 {
     public const string CONTRIBUTOR_TAG = 'dmstr_app_settings.contributor';
 
+    public const string SECTION_VALIDATOR_TAG = 'dmstr_app_settings.section_validator';
+
     protected string $extensionAlias = 'dmstr_app_settings';
 
     public function build(ContainerBuilder $container): void
@@ -31,6 +34,11 @@ final class DmstrAppSettingsBundle extends AbstractBundle
         // automatically and collected by the SectionRegistry.
         $container->registerForAutoconfiguration(SettingsContributorInterface::class)
             ->addTag(self::CONTRIBUTOR_TAG);
+
+        // Likewise for SectionValidatorInterface, collected by the
+        // SectionValidatorRegistry.
+        $container->registerForAutoconfiguration(SectionValidatorInterface::class)
+            ->addTag(self::SECTION_VALIDATOR_TAG);
     }
 
     public function configure(DefinitionConfigurator $definition): void
