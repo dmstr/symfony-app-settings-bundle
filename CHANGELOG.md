@@ -4,7 +4,7 @@
 
 All notable changes to this bundle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [SemVer](https://semver.org/) and come from the Git tags.
 
-## [0.1.1] - Unreleased
+## [0.1.1] - 2026-12-14
 
 Installable next to applications on the current dmstr dependency lines.
 
@@ -34,5 +34,5 @@ Initial public release.
 - Licence: MIT.
 - PHP >= 8.5, Symfony 7.4, API Platform 4.4, Doctrine ORM 3, Doctrine DBAL 3, PostgreSQL.
 
-[0.1.1]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.1.0...HEAD
+[0.1.1]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.1.1
 [0.1.0]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.1.0
