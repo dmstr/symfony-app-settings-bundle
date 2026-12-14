@@ -12,7 +12,7 @@ Because every section publishes its schema in the OpenAPI document, an admin pan
 - Symfony 7.4 (FrameworkBundle, SecurityBundle)
 - API Platform 4.4 with Doctrine ORM 3 and DoctrineMigrationsBundle
 - PostgreSQL: the migration creates `UUID`, `JSONB` and `TIMESTAMP WITH TIME ZONE` columns
-- [`dmstr/openapi-json-schema-bundle`](https://github.com/dmstr/openapi-json-schema-bundle) `^0.5 || ^0.6` (installed as a dependency), which puts the per-section schemas into the OpenAPI document
+- [`dmstr/openapi-json-schema-bundle`](https://github.com/dmstr/openapi-json-schema-bundle) `^0.7.0` (installed as a dependency), which puts the per-section schemas into the OpenAPI document
 - A security voter for the bundle's permission, see [Permissions](#permissions)
 
 ## Installation
