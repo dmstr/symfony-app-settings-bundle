@@ -15,6 +15,12 @@ All notable changes to this bundle. The format follows [Keep a Changelog](https:
 
 - The PHPDoc of `SettingsContributorInterface::getSchema()` said the registry enforces `additionalProperties: false`; it sets it only when the schema does not.
 
+## [0.2.1] - 2026-12-15
+
+### Changed
+
+- Requires `dmstr/openapi-json-schema-bundle` `^0.7.0`; `^0.5` and `^0.6` are no longer allowed. The bundle's own code is unchanged: it does not call the dependency's `InputSchemaValidator`, whose exception classes changed in 0.7.0.
+
 ## [0.2.0] - 2026-12-14
 
 Rules beyond the schema, and a console for every section.
@@ -65,7 +71,8 @@ Initial public release.
 - Licence: MIT.
 - PHP >= 8.5, Symfony 7.4, API Platform 4.4, Doctrine ORM 3, Doctrine DBAL 3, PostgreSQL.
 
-[Unreleased]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.2.0...HEAD
+[Unreleased]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.2.1...HEAD
+[0.2.1]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.2.0
 [0.1.1]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.1.1
 [0.1.0]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.1.0

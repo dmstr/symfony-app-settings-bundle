@@ -8,7 +8,7 @@ Runtime application settings for Symfony and API Platform. The application and o
 
 ## Installation
 
-Requirements: PHP >= 8.5, Symfony 7.4 with FrameworkBundle, SecurityBundle and Console, API Platform 4.4, Doctrine ORM 3 and DBAL 3 with DoctrineMigrationsBundle, PostgreSQL (the table uses `UUID` and `JSONB` columns), [dmstr/openapi-json-schema-bundle](https://github.com/dmstr/openapi-json-schema-bundle) ^0.5 or ^0.6, installed as a dependency.
+Requirements: PHP >= 8.5, Symfony 7.4 with FrameworkBundle, SecurityBundle and Console, API Platform 4.4, Doctrine ORM 3 and DBAL 3 with DoctrineMigrationsBundle, PostgreSQL (the table uses `UUID` and `JSONB` columns), [dmstr/openapi-json-schema-bundle](https://github.com/dmstr/openapi-json-schema-bundle) ^0.7.0, installed as a dependency.
 
 ```bash
 composer require dmstr/symfony-app-settings-bundle
