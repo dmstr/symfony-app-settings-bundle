@@ -14,6 +14,7 @@ All notable changes to this bundle. The format follows [Keep a Changelog](https:
 ### Fixed
 
 - The PHPDoc of `SettingsContributorInterface::getSchema()` said the registry enforces `additionalProperties: false`; it sets it only when the schema does not.
+- Registering the bundle no longer removes the application's own API Platform resources. The bundle prepended `api_platform.mapping.paths`, and API Platform adds the application's default resource directories (`src/Entity`, `src/ApiResource`, `config/api_platform`) only while that list is empty. The prepend is gone: API Platform finds the bundle's `src/Entity` as a directory of a registered bundle, with or without mapping paths of the application.
 
 ## [0.2.1] - 2026-12-15
 

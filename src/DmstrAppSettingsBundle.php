@@ -47,8 +47,14 @@ final class DmstrAppSettingsBundle extends AbstractBundle
     }
 
     /**
-     * Registers the bundle's entities (ORM + API Platform) and migrations.
+     * Registers the bundle's Doctrine mapping and migrations.
      * Prepended config has lower priority than the app's own config.
+     *
+     * No API Platform mapping path: API Platform finds `src/Entity` of every
+     * registered bundle by itself (the bundle path of an AbstractBundle is
+     * the package root), and it adds the host application's default
+     * resource directories only while `api_platform.mapping.paths` is empty,
+     * so a prepended path would drop the host's own resources.
      */
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
@@ -63,12 +69,6 @@ final class DmstrAppSettingsBundle extends AbstractBundle
                         'alias' => 'DmstrAppSettings',
                     ],
                 ],
-            ],
-        ]);
-
-        $builder->prependExtensionConfig('api_platform', [
-            'mapping' => [
-                'paths' => [__DIR__.'/Entity'],
             ],
         ]);
 
