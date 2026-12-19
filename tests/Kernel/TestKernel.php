@@ -55,6 +55,9 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\param;
  *   with both. Two variants, selected by the kernel environment:
  *   {@see self::ENV_WITH_VOTER} registers the voter, {@see self::ENV_NO_VOTER}
  *   registers no custom voter at all.
+ * - A host resource found only through API Platform's default project
+ *   directories ({@see self::getProjectDir()}), so the tests see whether
+ *   the bundle leaves the host's own resources alone.
  *
  * Cache and logs live under the system temp directory, one directory per
  * variant, so a test run leaves no files in the repository.
@@ -89,9 +92,17 @@ final class TestKernel extends Kernel implements CompilerPassInterface
         yield new DmstrAppSettingsBundle();
     }
 
+    /**
+     * A project tree of its own, not the repository root: API Platform scans
+     * `<project>/src/Entity` by default, which at the repository root would
+     * be the bundle's own entity directory and hide whether the bundle
+     * resource is found as a resource of a registered bundle. The tree holds
+     * one host resource under the default directory `src/ApiResource`
+     * ({@see \Dmstr\AppSettings\Tests\Fixtures\HostProject\src\ApiResource\HostNote}).
+     */
     public function getProjectDir(): string
     {
-        return \dirname(__DIR__, 2);
+        return \dirname(__DIR__).'/Fixtures/HostProject';
     }
 
     public function getCacheDir(): string

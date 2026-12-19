@@ -34,7 +34,7 @@ bin/console doctrine:migrations:migrate --no-interaction
 
 ## Configuration
 
-The bundle has no configuration tree. It prepends its Doctrine mapping, its API Platform resource path and its migrations path ([docs/configuration.md](docs/configuration.md)). What the application decides is which sections exist and who may change them: the resource checks one permission attribute.
+The bundle has no configuration tree. It prepends its Doctrine mapping and its migrations path; API Platform finds its resource as a resource of a registered bundle ([docs/configuration.md](docs/configuration.md)). What the application decides is which sections exist and who may change them: the resource checks one permission attribute.
 
 | Permission | Grants |
 |---|---|

@@ -21,14 +21,12 @@ doctrine:
                 prefix: 'Dmstr\AppSettings\Entity'
                 alias: DmstrAppSettings
 
-api_platform:
-    mapping:
-        paths: ['<bundle>/src/Entity']
-
 doctrine_migrations:
     migrations_paths:
         'Dmstr\AppSettings\Migrations': '<bundle>/migrations'
 ```
+
+The bundle prepends no `api_platform.mapping.paths`. API Platform scans `src/Entity` of every registered bundle by itself, and it adds the application's default resource directories (`src/Entity`, `src/ApiResource`, `config/api_platform`) only while `mapping.paths` is empty; a path prepended by the bundle would drop the application's own resources. The resource `ApplicationSetting` is therefore found whether or not the application sets `mapping.paths`.
 
 ## Migration
 
