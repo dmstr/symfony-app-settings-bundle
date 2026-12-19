@@ -6,6 +6,8 @@ All notable changes to this bundle. The format follows [Keep a Changelog](https:
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-19
+
 ### Changed
 
 - README restructured into Introduction, Installation, Configuration, Usage and Features; the details moved to `docs/` (sections, resources, admin panel, reading and writing, console commands, permissions, audit log, configuration, upgrading, development).
@@ -72,7 +74,8 @@ Initial public release.
 - Licence: MIT.
 - PHP >= 8.5, Symfony 7.4, API Platform 4.4, Doctrine ORM 3, Doctrine DBAL 3, PostgreSQL.
 
-[Unreleased]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.2.1...HEAD
+[Unreleased]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.2.2...HEAD
+[0.2.2]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/dmstr/symfony-app-settings-bundle/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.2.0
 [0.1.1]: https://github.com/dmstr/symfony-app-settings-bundle/releases/tag/0.1.1
